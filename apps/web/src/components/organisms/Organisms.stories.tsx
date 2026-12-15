@@ -7,7 +7,7 @@ import { MapLegend } from './MapLegend';
 import { PriceChart } from './PriceChart';
 import { StationList, StationListSkeleton } from './StationList';
 import { StationMap } from './StationMap';
-import { StationSummary } from './StationSummary';
+import { BestPrice } from './BestPrice';
 
 const bands = ['cheap', 'mid', 'expensive', 'none'] as const;
 
@@ -21,41 +21,29 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const List: Story = {
-  render: () => {
-    const [active, setActive] = useState<string | null>(stations[1]!.id);
-    return (
-      <div className="max-w-md overflow-hidden rounded-lg border border-border bg-card">
-        <StationList
-          stations={stations}
-          bands={[...bands]}
-          activeId={active}
-          onSelect={setActive}
-        />
-      </div>
-    );
-  },
+  render: () => <StationList stations={stations} bands={[...bands]} />,
 };
 
 export const ListEmpty: Story = {
   render: () => (
-    <div className="max-w-md rounded-lg border border-border bg-card">
-      <StationList stations={[]} bands={[]} activeId={null} onSelect={() => {}} />
+    <div className="max-w-md">
+      <StationList stations={[]} bands={[]} />
     </div>
   ),
 };
 
 export const ListLoading: Story = {
   render: () => (
-    <div className="max-w-md rounded-lg border border-border bg-card">
+    <div className="max-w-md">
       <StationListSkeleton />
     </div>
   ),
 };
 
-export const Summary: Story = {
+export const Best: Story = {
   render: () => (
     <div className="max-w-md rounded-lg border border-border bg-card p-4">
-      <StationSummary station={stations[0]!} band="cheap" />
+      <BestPrice stations={stations} fuelType="GASOLINE_COMMON" />
     </div>
   ),
 };

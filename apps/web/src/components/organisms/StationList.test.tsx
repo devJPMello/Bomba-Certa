@@ -1,5 +1,4 @@
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import type { NearbyStation } from '../../lib/types';
 import { StationList } from './StationList';
@@ -28,18 +27,12 @@ const stations: NearbyStation[] = [
   { ...base, id: '3', name: 'Posto Sem Preço', distanceMeters: 2500, price: null },
 ];
 
-function renderList(onSelect = vi.fn()) {
+function renderList() {
   render(
     <MemoryRouter>
-      <StationList
-        stations={stations}
-        bands={['cheap', 'expensive', 'none']}
-        activeId={null}
-        onSelect={onSelect}
-      />
+      <StationList stations={stations} bands={['cheap', 'expensive', 'none']} />
     </MemoryRouter>,
   );
-  return onSelect;
 }
 
 describe('StationList', () => {
@@ -57,16 +50,18 @@ describe('StationList', () => {
     expect(screen.getAllByText(/Desatualizado/)).toHaveLength(1);
   });
 
-  it('notifies the parent when a station is clicked', async () => {
-    const onSelect = renderList();
-    await userEvent.click(screen.getByText('Posto Sem Preço'));
-    expect(onSelect).toHaveBeenCalledWith('3');
+  it('links each card to its station', () => {
+    renderList();
+    expect(screen.getByRole('link', { name: 'Posto Sem Preço' })).toHaveAttribute(
+      'href',
+      '/stations/3',
+    );
   });
 
   it('renders an empty state', () => {
     render(
       <MemoryRouter>
-        <StationList stations={[]} bands={[]} activeId={null} onSelect={() => {}} />
+        <StationList stations={[]} bands={[]} />
       </MemoryRouter>,
     );
     expect(screen.getByText(/Nenhum posto/)).toBeInTheDocument();

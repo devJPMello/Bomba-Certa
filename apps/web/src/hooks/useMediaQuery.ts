@@ -13,6 +13,3 @@ export function useMediaQuery(query: string): boolean {
     () => false,
   );
 }
-
-/** Tailwind's `md` breakpoint: sidebar layout on desktop, bottom sheet on phones. */
-export const useIsDesktop = () => useMediaQuery('(min-width: 768px)');

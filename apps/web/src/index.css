@@ -167,12 +167,6 @@
 .leaflet-bar a:hover {
   background: var(--muted);
 }
-/* Touch screens zoom by pinching; the +/- buttons would only collide with the filter chips. */
-@media (pointer: coarse) {
-  .leaflet-control-zoom {
-    display: none;
-  }
-}
 .search-radius {
   stroke: var(--primary);
   fill: var(--primary);

@@ -4,12 +4,9 @@ import { Link, Outlet } from 'react-router-dom';
 import { session, useSession } from '../../lib/session';
 import { Button, buttonVariants } from '../atoms/Button';
 import { AppToaster } from '../molecules/AppToaster';
-import { ConnectionStatus } from '../molecules/ConnectionStatus';
 import { ErrorBoundary } from '../molecules/ErrorBoundary';
-import { InstallButton } from '../molecules/InstallButton';
 import { ThemeToggle } from '../molecules/ThemeToggle';
 import { NotificationBell } from '../organisms/NotificationBell';
-import { PwaPrompts } from '../organisms/PwaPrompts';
 
 export function AppLayout() {
   const current = useSession();
@@ -29,35 +26,36 @@ export function AppLayout() {
       >
         Pular para o conteúdo
       </a>
-      <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-card px-4">
-        <Link to="/" className="flex items-center gap-2 text-lg font-bold tracking-tight">
-          <Fuel aria-hidden className="h-5 w-5 text-primary" />
-          Bomba Certa
-        </Link>
-        <nav aria-label="Principal" className="flex items-center gap-1">
-          <InstallButton />
-          <ThemeToggle />
-          {current ? (
-            <>
-              <NotificationBell />
-              <span className="hidden px-2 text-sm text-muted-foreground sm:inline">
-                {current.user.name}
-              </span>
-              <Button variant="secondary" size="sm" onClick={logout}>
-                Sair
-              </Button>
-            </>
-          ) : (
-            <>
-              <Link to="/login" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
-                Entrar
-              </Link>
-              <Link to="/register" className={buttonVariants({ size: 'sm' })}>
-                Cadastrar
-              </Link>
-            </>
-          )}
-        </nav>
+      <header className="shrink-0 border-b border-border bg-card">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 lg:px-8">
+          <Link to="/" className="flex items-center gap-2 text-lg font-bold tracking-tight">
+            <Fuel aria-hidden className="h-5 w-5 text-primary" />
+            Bomba Certa
+          </Link>
+          <nav aria-label="Principal" className="flex items-center gap-1">
+            <ThemeToggle />
+            {current ? (
+              <>
+                <NotificationBell />
+                <span className="hidden px-2 text-sm text-muted-foreground sm:inline">
+                  {current.user.name}
+                </span>
+                <Button variant="secondary" size="sm" onClick={logout}>
+                  Sair
+                </Button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+                  Entrar
+                </Link>
+                <Link to="/register" className={buttonVariants({ size: 'sm' })}>
+                  Cadastrar
+                </Link>
+              </>
+            )}
+          </nav>
+        </div>
       </header>
       {import.meta.env.VITE_DEMO_DATA === 'true' && (
         <p className="shrink-0 border-b border-border bg-muted px-4 py-1.5 text-center text-xs text-foreground">
@@ -65,14 +63,12 @@ export function AppLayout() {
           <strong>preços são fictícios</strong>. Cadastre-se e reporte o preço real que você viu.
         </p>
       )}
-      <ConnectionStatus />
       <main id="conteudo" className="min-h-0 flex-1">
         <ErrorBoundary>
           <Outlet />
         </ErrorBoundary>
       </main>
       <AppToaster />
-      <PwaPrompts />
     </div>
   );
 }

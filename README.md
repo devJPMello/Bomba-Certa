@@ -10,7 +10,7 @@ garante dados mesmo sem usuários, e alertas de preço avisam quando algum posto
 | :------------------------------------------------------------------------------------------: | :-------------------------------------------------------------: |
 | ![Mapa com pinos por faixa de preço, legenda e lista ordenada](docs/screenshots/web-map.jpg) | ![Mesmo mapa no tema escuro](docs/screenshots/web-map-dark.jpg) |
 
-|                                  Posto, histórico e reporte                                   |                                 Celular: bottom sheet                                  |
+|                                  Posto, histórico e reporte                                   |                                        Celular                                         |
 | :-------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------: |
 | ![Página do posto com preços atuais e gráfico do histórico](docs/screenshots/web-station.jpg) | ![Mapa no celular com o posto selecionado na bandeja](docs/screenshots/web-mobile.jpg) |
 
@@ -25,10 +25,10 @@ garante dados mesmo sem usuários, e alertas de preço avisam quando algum posto
 - **Busca por raio** com `ST_DWithin`, ordenada por preço ou distância, paginada
 - **Mapa** com pinos por faixa de preço (barato, médio, caro) que usam **forma além da cor** (▼ ◆ ▲), _clustering_ que mostra a quantidade e o preço mais barato do grupo, e destaque para preço desatualizado
 - **Página do posto** com histórico de preços (Recharts)
-- **Tema claro e escuro**, _bottom sheet_ no celular, estados de carregamento (skeleton), erro (com "tentar novamente") e vazio, e toasts
+- **Tema claro e escuro**, estados de carregamento (skeleton), erro (com "tentar novamente") e vazio, e toasts
 - **Acessibilidade verificada em três camadas** (veja "Front-end"): contraste WCAG medido nos tokens, `axe-core` nas telas e axe em navegador real
 - **Storybook** com os átomos, moléculas e organismos nos dois temas e o painel de acessibilidade
-- **PWA instalável e com modo offline**: botão "Instalar", aviso de nova versão (o usuário escolhe quando atualizar) e faixa "você está offline". Sem rede, o app abre e mostra os últimos postos, preços, gráficos e tiles do mapa vistos
+- **Tela inicial em lista**: destaque do posto mais barato, cartões dos postos e o mapa quando você pedir.
 - **Importação semanal da ANP** por job agendado no BullMQ, filtrada por Palmas
 - **Alertas de preço** processados em fila, com notificação in-app, e-mail e push (Expo). No web: página **Alertas** (criar, listar, excluir com "desfazer"), caixa de notificações e um **sino** no cabeçalho com contagem de não lidas e toast quando um alerta dispara
 - **Confirmação de reportes** com o botão só para quem pode usá-lo: a API informa `isMine` e `confirmedByMe` (autenticação opcional; o id do autor nunca é exposto)
@@ -129,7 +129,7 @@ pnpm typecheck
 pnpm --filter @bomba-certa/shared test      # 9
 pnpm --filter @bomba-certa/api test         # 57 unitários
 pnpm --filter @bomba-certa/api test:e2e     # 30, contra PostgreSQL/PostGIS e Redis reais
-pnpm --filter @bomba-certa/web test         # 161 (inclui contraste dos tokens e axe)
+pnpm --filter @bomba-certa/web test         # 124 (inclui contraste dos tokens e axe)
 pnpm --filter @bomba-certa/web storybook    # catálogo de componentes em http://localhost:6006
 pnpm --filter @bomba-certa/mobile test      # 5
 ```
@@ -183,21 +183,12 @@ O GitHub Actions ([ci.yml](.github/workflows/ci.yml)) roda lint, formatação, t
   usam nomes semânticos, então o tema escuro é só outro conjunto de valores (classe `.dark`, com script inline que evita o _flash_).
 - **Atomic Design** (`atoms/molecules/organisms/templates`), variantes com `class-variance-authority` e `tailwind-merge`.
 - **Acessibilidade**: a faixa de preço nunca depende só da cor (ícone + texto na lista, forma no pino); `aria-pressed` nos filtros,
-  `aria-expanded` e `inert` no _bottom sheet_, foco visível, _skip link_ e respeito a `prefers-reduced-motion` (inclusive no gráfico).
+  foco visível, _skip link_ e respeito a `prefers-reduced-motion` (inclusive no gráfico).
 - **Mapa com a API nativa do Leaflet**, não `react-leaflet`: o `leaflet.markercluster` não tem wrapper React, e criar/destruir o mapa em
   efeitos mantém seguro o duplo _mount_ do StrictMode. Os ícones são HTML gerado por funções puras e testadas (`lib/mapIcons.ts`).
   O tema escuro do mapa inverte os tiles por CSS, sem um segundo provedor.
 - **`AsyncStateView`**: um só lugar para os quatro estados de dado remoto (carregando, erro com retry, vazio, sucesso).
-- **PWA (`vite-plugin-pwa`, Workbox)**: o _shell_ é pré-cacheado e `registerType: 'prompt'` evita trocar a versão no meio de um reporte.
-  Em runtime, **tiles** usam `CacheFirst` (limitado a 400, 7 dias, para ser um cliente educado do OSM) e as leituras **públicas** de postos
-  usam `NetworkFirst` com _timeout_ de 4 s, o que também mostra o último dado enquanto uma API gratuita "acorda".
-  O que pode ser cacheado é decidido por um arquivo só (`src/pwa/cache-rules.ts`), com testes que garantem que `pending-reports`,
-  alertas, notificações e auth **nunca** entram no cache (evita mostrar dados de um usuário a outro num aparelho compartilhado).
-- **React Query offline**: `networkMode: 'offlineFirst'` nas consultas (sem isso ele pausa offline e deixa o skeleton para sempre, mesmo
-  havendo cache) e `'always'` nas mutações (falham rápido com "sem conexão" em vez de ficarem penduradas).
-- O Service Worker só é gerado em produção (`devOptions.enabled: false`): cache em desenvolvimento só atrapalha. Os ícones PNG saem
-  de `public/icon.svg` por `pnpm --filter @bomba-certa/web generate-pwa-assets` e são versionados, então o build não precisa do `sharp`.
-- _Bottom sheet_ com altura **medida** (`ResizeObserver`), para a bandeja recolhida caber exatamente no conteúdo.
+- **Sem PWA**: o app já foi instalável e offline; isso foi removido. `apps/web/public/sw.js` só apaga o cache antigo de quem visitou antes.
 
 **Acessibilidade e documentação viva (Storybook)**
 
@@ -206,14 +197,14 @@ Três camadas, porque cada uma enxerga o que as outras não enxergam:
 1. **Contraste dos tokens** (`src/lib/contrast.test.ts`): lê o `index.css` e aplica a fórmula WCAG a cada par de cores, nos dois temas
    (texto 4,5:1; borda de campo e foco 3:1). Ele pegou falhas reais na primeira execução: badges verdes/âmbar no tema claro
    (3,9 a 4,1:1) e a borda dos campos (1,5:1), já corrigidas escurecendo as cores e reforçando a borda.
-2. **`axe-core` nas telas** (`src/test/a11y.test.tsx`): login, cadastro, alertas, posto, mapa (celular e desktop), cabeçalho, lista e _bottom
-   sheet_, nos estados com dados, vazio, carregando e erro. Um teste garante que o helper **detecta** violações (para a suíte não passar
+2. **`axe-core` nas telas** (`src/test/a11y.test.tsx`): login, cadastro, alertas, posto, tela inicial (lista e mapa), cabeçalho e lista
+   de postos, nos estados com dados, vazio, carregando e erro. Um teste garante que o helper **detecta** violações (para a suíte não passar
    vazia). O jsdom não calcula cores nem avalia regras de página inteira, por isso a camada seguinte existe.
 3. **axe em navegador real**, com contraste de verdade, nas telas rodando (claro e escuro). Achou o que o jsdom não vê: faltava `<h1>` no
    mapa e na tela de alertas para visitante. Para repetir, injete `axe.min.js` pelo servidor de dev (`/@fs/…/axe-core/axe.min.js`) e rode `axe.run(document)`.
 
 O **Storybook** (`pnpm --filter @bomba-certa/web storybook`) reaproveita o `index.css`, tem alternância claro/escuro na barra e o painel
-de acessibilidade (o PWA fica de fora). Os dados de exemplo (`src/test/fixtures.ts`) são os mesmos dos testes. Telas que dependem
+de acessibilidade. Os dados de exemplo (`src/test/fixtures.ts`) são os mesmos dos testes. Telas que dependem
 da API (alertas, notificações) são cobertas por testes, não por stories.
 
 **Qualidade**

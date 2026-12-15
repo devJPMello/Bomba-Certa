@@ -10,7 +10,6 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "generate-pwa-assets": "pwa-assets-generator",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },
@@ -28,7 +27,6 @@
     "recharts": "^3.11.1",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.1",
-    "workbox-window": "^7.4.1",
     "zod": "^3.25.76"
   },
   "devDependencies": {
@@ -43,7 +41,6 @@
     "@types/leaflet.markercluster": "^1.5.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "@vite-pwa/assets-generator": "^2.0.0",
     "@vitejs/plugin-react": "^4.7.0",
     "axe-core": "^4.14.1",
     "jsdom": "^31.0.1",
@@ -51,8 +48,6 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
     "vite": "^6.4.6",
-    "vite-plugin-pwa": "^2.0.0",
-    "vitest": "^3.2.7",
-    "workbox-build": "^7.4.1"
+    "vitest": "^3.2.7"
   }
 }

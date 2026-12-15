@@ -7,7 +7,6 @@ import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AppLayout } from '../components/templates/AppLayout';
-import { BottomSheet } from '../components/molecules/BottomSheet';
 import { StationList, StationListSkeleton } from '../components/organisms/StationList';
 import { AlertsPage } from '../pages/AlertsPage';
 import { AuthPage } from '../pages/AuthPage';
@@ -128,31 +127,15 @@ describe('accessibility (axe) of the main screens', () => {
     expect(await a11yViolations(container)).toEqual([]); // error state
   });
 
-  it('map page (phone layout with the bottom sheet), collapsed and expanded', async () => {
+  it('home page, list and map views', async () => {
     mockApi(api);
     const { container } = renderApp(<MapPage />);
-    await screen.findByText(/postos no raio/);
+    await screen.findAllByText('Petrobras Teotônio Segurado');
     expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
     expect(await a11yViolations(container)).toEqual([]);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Expandir lista de postos' }));
-    await screen.findAllByText('Petrobras Teotônio Segurado');
-    expect(await a11yViolations(container)).toEqual([]);
-  });
-
-  it('map page (desktop layout with the sidebar)', async () => {
-    vi.spyOn(window, 'matchMedia').mockImplementation(
-      (query) =>
-        ({
-          matches: query.includes('min-width: 768px'),
-          media: query,
-          addEventListener: () => {},
-          removeEventListener: () => {},
-        }) as unknown as MediaQueryList,
-    );
-    mockApi(api);
-    const { container } = renderApp(<MapPage />);
-    await screen.findAllByText('Petrobras Teotônio Segurado');
+    await userEvent.click(screen.getByRole('button', { name: 'Mapa' }));
+    await screen.findByRole('region', { name: 'Mapa de postos' });
     expect(await a11yViolations(container)).toEqual([]);
   });
 
@@ -180,40 +163,16 @@ describe('accessibility (axe) of the main screens', () => {
 
   it('station list states: data, empty and loading', async () => {
     const data = renderApp(
-      <StationList
-        stations={stations}
-        bands={['cheap', 'mid', 'expensive', 'none']}
-        activeId={stations[1]!.id}
-        onSelect={() => {}}
-      />,
+      <StationList stations={stations} bands={['cheap', 'mid', 'expensive', 'none']} />,
     );
     expect(await a11yViolations(data.container)).toEqual([]);
     data.unmount();
 
-    const empty = renderApp(
-      <StationList stations={[]} bands={[]} activeId={null} onSelect={() => {}} />,
-    );
+    const empty = renderApp(<StationList stations={[]} bands={[]} />);
     expect(await a11yViolations(empty.container)).toEqual([]);
     empty.unmount();
 
     const loading = renderApp(<StationListSkeleton />);
     expect(await a11yViolations(loading.container)).toEqual([]);
-  });
-
-  it('bottom sheet, collapsed and open', async () => {
-    const closed = renderApp(
-      <BottomSheet state="peek" onStateChange={() => {}} label="Postos" peek={<p>resumo</p>}>
-        <button>item</button>
-      </BottomSheet>,
-    );
-    expect(await a11yViolations(closed.container)).toEqual([]);
-    closed.unmount();
-
-    const open = renderApp(
-      <BottomSheet state="open" onStateChange={() => {}} label="Postos" peek={<p>resumo</p>}>
-        <button>item</button>
-      </BottomSheet>,
-    );
-    expect(await a11yViolations(open.container)).toEqual([]);
   });
 });
