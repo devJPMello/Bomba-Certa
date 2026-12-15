@@ -6,15 +6,15 @@ garante dados mesmo sem usuários, e alertas de preço avisam quando algum posto
 
 > Projeto de portfólio full stack, do banco ao deploy. Nome provisório.
 
-|                                      Mapa (tema claro)                                       |                       Mapa (tema escuro)                        |
-| :------------------------------------------------------------------------------------------: | :-------------------------------------------------------------: |
-| ![Mapa com pinos por faixa de preço, legenda e lista ordenada](docs/screenshots/web-map.jpg) | ![Mesmo mapa no tema escuro](docs/screenshots/web-map-dark.jpg) |
+|                                             Tela inicial (tema claro)                                              |                                         Mapa (tema escuro)                                         |
+| :----------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------: |
+| ![Tela inicial com o posto mais barato em destaque, a busca e os postos em cartões](docs/screenshots/web-home.jpg) | ![Mapa com os preços por posto e os três primeiros da lista ao lado](docs/screenshots/web-map.jpg) |
 
-|                                  Posto, histórico e reporte                                   |                                        Celular                                         |
-| :-------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------: |
-| ![Página do posto com preços atuais e gráfico do histórico](docs/screenshots/web-station.jpg) | ![Mapa no celular com o posto selecionado na bandeja](docs/screenshots/web-mobile.jpg) |
+|                                     Posto, histórico e reporte                                     |                           Celular                           |
+| :------------------------------------------------------------------------------------------------: | :---------------------------------------------------------: |
+| ![Página do posto com os quatro preços, o histórico e o reporte](docs/screenshots/web-station.jpg) | ![Tela inicial no celular](docs/screenshots/web-mobile.jpg) |
 
-> Os **preços** das imagens são **fictícios** (seed de desenvolvimento). Os postos do seed são reais, vindos do OpenStreetMap (veja _Fontes de dados_).
+> Os **preços** das imagens são **fictícios** (demonstração). Os postos do seed são reais, vindos do OpenStreetMap (veja _Fontes de dados_).
 > O app Expo ainda não foi executado em aparelho neste repositório: o print mobile acima é o web em viewport de celular.
 
 ## Funcionalidades
